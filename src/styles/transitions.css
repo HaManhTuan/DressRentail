@@ -1,0 +1,27 @@
+/* Global page transition styles (Vue <Transition> classes)
+   Uses animate.css keyframes (already imported via tailwind.css)
+   Applied via Vue's default transition class names (v-enter/v-leave).
+*/
+
+.v-enter-active,
+.v-leave-active {
+  animation-duration: 320ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Fade in / slide in from right when a new route enters */
+.v-enter-active {
+  animation-name: slideInRight;
+}
+
+/* Slide out left when leaving */
+.v-leave-active {
+  animation-name: slideOutLeft;
+}
+
+/* Ensure the element starts/ends transparent so it doesn't flash */
+.v-enter-from,
+.v-leave-to {
+  opacity: 0;
+}

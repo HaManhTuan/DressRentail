@@ -1,0 +1,60 @@
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Remove default styles from form elements */
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* Global micro-interactions */
+button,
+a {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+button:active,
+a:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
+  }
+}
+
+/* Custom cursor for fashion items */
+.custom-fashion-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-rose-gold);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%);
+  transition: transform 0.12s ease-out, opacity 0.15s ease-out, border-color 0.15s ease-out;
+  opacity: 0.9;
+  z-index: 9999;
+}
+
+.fashion-item {
+  cursor: none;
+}
+
+@media (pointer: coarse) {
+  .fashion-item {
+    cursor: auto;
+  }
+  .custom-fashion-cursor {
+    display: none;
+  }
+}

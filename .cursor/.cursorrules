@@ -1,0 +1,8 @@
+# DressRentail – UI/UX rules (UI/UX Pro Max)
+
+- Icons: Dùng SVG (Heroicons/Lucide style, viewBox 24x24), không dùng emoji làm icon.
+- Tương tác: Mọi phần tử click được phải có `cursor-pointer`, `focus:outline-none focus:ring-2 focus:ring-rose-gold/40` (hoặc tương đương).
+- Hover: Ưu tiên `transition-colors`/`transition-opacity` 150–300ms; tránh `scale` gây lệch layout.
+- A11y: Ảnh có `alt`, form có `label`, tôn trọng `prefers-reduced-motion` (đã có trong design-tokens.css).
+- Theme: Dùng design tokens (rose-gold, charcoal, cream, champagne, taupe, v.v.) từ tailwind.config.ts / design-tokens.css.
+- Animation: Dùng class từ animate.min.css (v3): luôn có class `animated` + tên animation camelCase (vd. `fadeInUp`, `fadeIn`, `bounce`, `zoomIn`). Không dùng prefix `animate__` (v4) hay chỉ dùng Tailwind `animate-*` cho hiệu ứng từ thư viện.

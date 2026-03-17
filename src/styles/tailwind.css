@@ -1,0 +1,7 @@
+@import './design-tokens.css';
+/* animate.min.css v3.7.2: use base class "animated" + animation name, e.g. "animated fadeInUp", "animated bounce" (camelCase, no animate__ prefix) */
+@import './animate.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
