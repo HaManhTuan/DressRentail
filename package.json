@@ -12,7 +12,9 @@
     "format": "prettier --write --ignore-path .prettierignore ."
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.99.2",
     "animate.css": "^4.1.1",
+    "chart.js": "^4.5.1",
     "lucide-vue-next": "^0.577.0",
     "pinia": "^3.0.4",
     "vue": "^3.4.21",

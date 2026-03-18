@@ -8,6 +8,11 @@ export default {
       fontFamily: {
         display: ["'Playfair Display'", 'serif'],
         body: ["'Montserrat'", 'sans-serif'],
+        'admin-sans': ["'Be Vietnam Pro'", 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      fontSize: {
+        'admin-sm': ['15px', { lineHeight: '1.625' }],
+        'admin-base': ['16px', { lineHeight: '1.625' }],
       },
 
       /* Elegance & Luxury Color Palette */

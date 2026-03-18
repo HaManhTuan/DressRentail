@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { redirectIfAdminAuthed } from '@/router/guards/adminAuth'
 import Home from '@/pages/Home.vue'
 import About from '@/pages/About.vue'
 import Animations from '@/pages/Animations.vue'
@@ -11,6 +12,7 @@ import Cart from '@/pages/Cart.vue'
 import Account from '@/pages/Account.vue'
 import Lookbook from '@/pages/Lookbook.vue'
 import Contact from '@/pages/Contact.vue'
+import AdminLayout from '@/pages/admin/AdminLayout.vue'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -141,6 +143,99 @@ const routes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/admin/login',
+    name: 'admin-login',
+    component: () => import('@/pages/admin/AdminLogin.vue'),
+    meta: { title: 'Đăng nhập Admin' },
+    beforeEnter: redirectIfAdminAuthed,
+  },
+  {
+    path: '/admin',
+    component: AdminLayout,
+    meta: {
+      title: 'Admin',
+      layout: 'admin',
+    },
+    children: [
+      {
+        path: '',
+        name: 'admin-dashboard',
+        component: () => import('@/pages/admin/AdminDashboard.vue'),
+        meta: { title: 'Admin Dashboard', layout: 'admin' },
+      },
+      {
+        path: 'inventory',
+        name: 'admin-inventory',
+        component: () => import('@/pages/admin/AdminInventory.vue'),
+        meta: { title: 'Quản lý kho', layout: 'admin' },
+      },
+      {
+        path: 'products/add',
+        name: 'admin-add-product',
+        component: () => import('@/pages/admin/AdminAddProduct.vue'),
+        meta: { title: 'Thêm sản phẩm mới', layout: 'admin' },
+      },
+      {
+        path: 'bookings',
+        name: 'admin-bookings',
+        component: () => import('@/pages/admin/AdminBookings.vue'),
+        meta: { title: 'Đơn thuê', layout: 'admin' },
+      },
+      {
+        path: 'quick-booking',
+        name: 'admin-quick-booking',
+        component: () => import('@/pages/admin/AdminQuickBooking.vue'),
+        meta: { title: 'Thuê nhanh tại quầy', layout: 'admin' },
+      },
+      {
+        path: 'coupons',
+        name: 'admin-coupons',
+        component: () => import('@/pages/admin/AdminCoupons.vue'),
+        meta: { title: 'Mã khuyến mãi', layout: 'admin' },
+      },
+      {
+        path: 'coupons/add',
+        name: 'admin-add-coupon',
+        component: () => import('@/pages/admin/AdminAddCoupon.vue'),
+        meta: { title: 'Tạo mã khuyến mãi', layout: 'admin' },
+      },
+      {
+        path: 'customers',
+        name: 'admin-customers',
+        component: () => import('@/pages/admin/AdminCustomers.vue'),
+        meta: { title: 'Khách hàng', layout: 'admin' },
+      },
+      {
+        path: 'customers/:id',
+        name: 'admin-customer-detail',
+        component: () => import('@/pages/admin/AdminCustomerDetailPage.vue'),
+        meta: { title: 'Chi tiết khách hàng', layout: 'admin' },
+        props: true,
+      },
+      {
+        path: 'customers/:id/history',
+        name: 'admin-customer-history',
+        redirect: (to) => ({
+          name: 'admin-customer-detail',
+          params: to.params,
+          query: { tab: 'history' },
+        }),
+      },
+      {
+        path: 'reports',
+        name: 'admin-reports',
+        component: () => import('@/pages/admin/AdminAnalytics.vue'),
+        meta: { title: 'Phân tích & Báo cáo', layout: 'admin' },
+      },
+      {
+        path: 'daily-report',
+        name: 'admin-daily-report',
+        component: () => import('@/pages/admin/AdminDailyReport.vue'),
+        meta: { title: 'Báo cáo ngày', layout: 'admin' },
+      },
+    ],
+  },
+  {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
     component: () => import('@/pages/NotFound.vue'),
@@ -168,3 +263,7 @@ router.beforeEach((to, _from, next) => {
 })
 
 export default router
+// vvyYEYbRVeyXSFzl
+// https://axszosvzxxuzciukyigq.supabase.co
+// sb_publishable_Z0xpjrjSDRg3himsDwoNTA_9BH7Cudd
+// postgresql://postgres:[YOUR-PASSWORD]@db.axszosvzxxuzciukyigq.supabase.co:5432/postgres

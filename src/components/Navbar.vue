@@ -4,7 +4,7 @@
     :class="[
       isScrolled
         ? 'backdrop-blur-md bg-champagne/70 shadow-luxury py-2'
-        : 'backdrop-blur-sm bg-champagne-light/50 py-4'
+        : 'backdrop-blur-sm bg-champagne-light/50 py-4',
     ]"
   >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -28,9 +28,7 @@
             <h1 class="font-display text-2xl sm:text-3xl font-bold text-charcoal">
               <span class="text-rose-gold">Elegance</span> Rentals
             </h1>
-            <p class="text-xs font-body text-taupe uppercase tracking-widest">
-              Luxury Fashion
-            </p>
+            <p class="text-xs font-body text-taupe uppercase tracking-widest">Luxury Fashion</p>
           </div>
         </div>
 
@@ -163,22 +161,6 @@
         </div>
       </div>
 
-      <!-- Mobile Menu -->
-      <Transition name="mobile-menu">
-        <div
-          v-if="mobileMenuOpen"
-          class="md:hidden mt-4 pt-4 border-t border-champagne-dark/20 space-y-2 animate-fade-in-down"
-        >
-          <nav-menu-item
-            v-for="item in leftMenuItems"
-            :key="item.id"
-            :label="item.label"
-            :href="item.href"
-            class="block py-2"
-          />
-        </div>
-      </Transition>
-
       <!-- Search Bar (Hidden by default) -->
       <Transition name="search-bar">
         <div
@@ -204,12 +186,44 @@
     </div>
   </nav>
 
+  <!-- Mobile menu: full-screen layer (minimal, 4 mục — magazine serif) -->
+  <Teleport to="body">
+    <Transition name="mobile-menu-overlay">
+      <div
+        v-if="mobileMenuOpen"
+        class="fixed inset-0 z-[38] md:hidden bg-[#F9F9F9]/95 backdrop-blur-[2px]"
+        aria-hidden="false"
+      >
+        <nav class="flex h-full flex-col justify-start px-8 pb-24 pt-28" aria-label="Menu chính">
+          <ul class="flex w-full max-w-md flex-col items-start space-y-8 text-left mt-5">
+            <li v-for="item in mobileMainMenuItems" :key="item.id" class="w-full">
+              <button
+                type="button"
+                class="mobile-nav-item group relative w-full cursor-pointer text-left font-display text-2xl font-medium tracking-tight text-charcoal transition-colors duration-200 active:text-rose-gold focus:outline-none focus-visible:text-rose-gold focus-visible:ring-2 focus-visible:ring-rose-gold/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F9F9]/95"
+                :class="{ 'text-rose-gold': mobilePressedId === item.id }"
+                @click="onMobileMenuNavigate(item)"
+              >
+                <span class="relative inline-block pb-1">
+                  {{ item.label }}
+                  <span
+                    class="pointer-events-none absolute bottom-0 left-0 h-px max-w-full origin-left bg-rose-gold transition-[width,opacity] duration-300 ease-out"
+                    :class="mobilePressedId === item.id ? 'w-full opacity-100' : 'w-0 opacity-0'"
+                  />
+                </span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </Transition>
+  </Teleport>
+
   <!-- Spacer to account for fixed navbar -->
-  <div :class="`h-${isScrolled ? '14' : '20'} transition-all duration-300`"></div>
+  <div class="transition-all duration-300" :class="isScrolled ? 'h-14' : 'h-20'" />
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
@@ -226,8 +240,17 @@ const searchOpen = ref(false)
 const searchQuery = ref('')
 const cartCount = ref(3) // Example cart count
 const userMenuOpen = ref(false)
+const mobilePressedId = ref<number | null>(null)
 
-// Menu items
+/** Chỉ 4 mục cho mobile — tối giản, editorial */
+const mobileMainMenuItems = [
+  { id: 1, label: 'Sản phẩm', href: '/products' },
+  { id: 2, label: 'Lookbook', href: '/lookbook' },
+  { id: 3, label: 'Bộ sưu tập', href: '/collections' },
+  { id: 4, label: 'Giá thuê', href: '/pricing' },
+] as const
+
+// Menu items (desktop)
 const leftMenuItems = [
   {
     id: 1,
@@ -264,7 +287,26 @@ const navigateTo = (path: string) => {
 
 const toggleMobileMenu = () => {
   mobileMenuOpen.value = !mobileMenuOpen.value
+  if (!mobileMenuOpen.value) mobilePressedId.value = null
 }
+
+const MOBILE_NAV_DELAY_MS = 320
+
+function onMobileMenuNavigate(item: (typeof mobileMainMenuItems)[number]) {
+  mobilePressedId.value = item.id
+  mobileMenuOpen.value = false
+  // eslint-disable-next-line no-undef
+  window.setTimeout(() => {
+    router.push(item.href)
+    mobilePressedId.value = null
+  }, MOBILE_NAV_DELAY_MS)
+}
+
+watch(mobileMenuOpen, (open) => {
+  if (typeof document === 'undefined') return
+  // eslint-disable-next-line no-undef
+  document.body.style.overflow = open ? 'hidden' : ''
+})
 
 const toggleSearch = () => {
   searchOpen.value = !searchOpen.value
@@ -318,20 +360,45 @@ onMounted(() => {
 onUnmounted(() => {
   // eslint-disable-next-line no-undef
   window.removeEventListener('scroll', handleScroll)
+  // eslint-disable-next-line no-undef
+  document.body.style.overflow = ''
 })
 </script>
 
 <style scoped>
-/* Transition for mobile menu */
-.mobile-menu-enter-active,
-.mobile-menu-leave-active {
-  transition: all 0.3s ease;
+/* Mobile full-screen menu: mờ nền + trượt nhẹ */
+.mobile-menu-overlay-enter-active,
+.mobile-menu-overlay-leave-active {
+  transition:
+    opacity 0.3s ease,
+    backdrop-filter 0.3s ease;
 }
 
-.mobile-menu-enter-from,
-.mobile-menu-leave-to {
+.mobile-menu-overlay-enter-active nav ul > li,
+.mobile-menu-overlay-leave-active nav ul > li {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.mobile-menu-overlay-enter-from,
+.mobile-menu-overlay-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
+}
+
+.mobile-menu-overlay-enter-from nav ul > li,
+.mobile-menu-overlay-leave-to nav ul > li {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-overlay-enter-active,
+  .mobile-menu-overlay-leave-active,
+  .mobile-menu-overlay-enter-active nav ul > li,
+  .mobile-menu-overlay-leave-active nav ul > li {
+    transition-duration: 0.01ms;
+  }
 }
 
 /* Transition for search bar */
@@ -360,8 +427,9 @@ nav {
   right: 50%;
   height: 2px;
   background-color: var(--color-rose-gold);
-  transition: left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-              right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition:
+    left 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    right 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 :deep(.nav-menu-item-link:hover::after) {

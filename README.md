@@ -9,7 +9,15 @@ A modern, production-ready boilerplate for building web applications with Vue 3,
 🎨 **Tailwind CSS** - Utility-first styling with custom animations  
 ⚡ **Vite** - Lightning-fast build tool  
 🚀 **Vercel Ready** - Pre-configured for Vercel deployment  
-🎬 **Animations** - Built-in animation utilities
+🎬 **Animations** - Built-in animation utilities  
+🗄️ **Supabase** - Typed client, auth composables, DB types (project: DressRental)
+
+## Supabase
+
+Project dùng Supabase **DressRental** (`axszosvzxxuzciukyigq`). Cấu hình env theo [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+- Client: `import { supabase } from '@/lib/supabase'`
+- Auth: `import { useAuth } from '@/composables/useAuth'`
 
 ## Project Structure
 

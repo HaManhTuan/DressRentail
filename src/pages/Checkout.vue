@@ -148,18 +148,57 @@
                   <span class="text-xs font-medium text-taupe">Khuyến mãi</span>
                   <span class="text-sm font-semibold text-rose-gold">-{{ formatVnd(discount) }}</span>
                 </div>
+
+                <div class="border-b border-dashed border-champagne-dark/20 pb-3 pt-2">
+                  <p class="mb-2 text-xs font-medium text-taupe">Mã khuyến mãi</p>
+                  <div class="flex gap-2">
+                    <input
+                      v-model="couponCode"
+                      type="text"
+                      placeholder="Nhập mã"
+                      class="flex-1 rounded-xl border border-champagne-dark/40 bg-cream px-3 py-2 text-xs font-mono uppercase text-charcoal placeholder-taupe focus:border-rose-gold focus:outline-none focus:ring-1 focus:ring-rose-gold/40"
+                      @keyup.enter="applyCoupon"
+                    />
+                    <button
+                      type="button"
+                      class="cursor-pointer rounded-xl border border-rose-gold px-3 py-2 text-xs font-semibold text-rose-gold transition-colors duration-200 hover:bg-rose-gold hover:text-cream focus:outline-none focus:ring-2 focus:ring-rose-gold/40"
+                      @click="applyCoupon"
+                    >
+                      Áp dụng
+                    </button>
+                  </div>
+                  <p v-if="couponError" class="mt-1 text-[11px] text-red-500">
+                    {{ couponError }}
+                  </p>
+                  <p v-else-if="couponDiscount > 0" class="mt-1 text-[11px] font-medium text-emerald-600">
+                    Đã giảm: -{{ formatVnd(couponDiscount) }}
+                  </p>
+                </div>
               </div>
 
               <div class="mt-4 rounded-xl bg-champagne-dark/5 p-4">
                 <div class="flex items-center justify-between">
                   <span class="text-sm font-semibold text-charcoal">Tổng cộng</span>
-                  <span class="text-xl font-bold text-rose-gold">{{ formatVnd(total) }}</span>
+                  <template v-if="couponDiscount > 0">
+                    <span class="text-sm font-medium text-taupe line-through">{{ formatVnd(baseTotal) }}</span>
+                    <span class="text-xl font-bold text-emerald-600">{{ formatVnd(total) }}</span>
+                  </template>
+                  <span v-else class="text-xl font-bold text-rose-gold">{{ formatVnd(total) }}</span>
                 </div>
                 <p class="mt-2 text-xs text-taupe">
                   Bao gồm tiền thuê + cọc, đã trừ khuyến mãi.
                 </p>
               </div>
             </div>
+
+            <Transition name="checkout-toast">
+              <div
+                v-if="couponToast"
+                class="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+              >
+                {{ couponToast }}
+              </div>
+            </Transition>
 
             <div class="rounded-2xl bg-white p-6 shadow-md">
               <h3 class="mb-3 text-base font-semibold text-charcoal">Phiếu thông tin nhanh</h3>
@@ -179,13 +218,16 @@ import { computed, defineComponent, onMounted, PropType, reactive, ref } from 'v
 import { useRouter } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
+import { useCouponsStore } from '@/stores/coupons'
 import { products } from '@/constants'
 
 const product = products[0]
 const userStore = useUserStore()
 const appStore = useAppStore()
+const couponsStore = useCouponsStore()
 
 onMounted(() => {
+  couponsStore.initIfEmpty()
   if (!userStore.isAuthenticated) {
     appStore.openAuthOverlay('checkout')
   }
@@ -219,11 +261,39 @@ const days = computed(() => {
 
 const subtotal = computed(() => product.pricePerDay * days.value)
 const discount = computed(() => {
-  // Demo promotion: 5% off for rentals longer than 3 days
   return days.value > 3 ? Math.round(subtotal.value * 0.05) : 0
 })
 
-const total = computed(() => subtotal.value + product.deposit - discount.value)
+const couponCode = ref('')
+const couponError = ref('')
+const couponDiscount = ref(0)
+const couponToast = ref('')
+
+const baseTotal = computed(
+  () => subtotal.value + product.deposit - discount.value,
+)
+const total = computed(() => baseTotal.value - couponDiscount.value)
+
+function applyCoupon() {
+  couponError.value = ''
+  couponToast.value = ''
+  const result = couponsStore.validateForCheckout(
+    couponCode.value,
+    subtotal.value - discount.value,
+    product.deposit,
+    [product.category],
+  )
+  if (result.ok) {
+    couponDiscount.value = result.discount
+  } else {
+    couponDiscount.value = 0
+    couponError.value = result.error || 'Mã không hợp lệ'
+    couponToast.value = result.error || 'Mã không hợp lệ'
+    setTimeout(() => {
+      couponToast.value = ''
+    }, 4000)
+  }
+}
 
 const form = reactive({
   name: '',
@@ -391,3 +461,14 @@ const PaymentOption = defineComponent({
   `,
 })
 </script>
+
+<style scoped>
+.checkout-toast-enter-active,
+.checkout-toast-leave-active {
+  transition: opacity 0.25s ease;
+}
+.checkout-toast-enter-from,
+.checkout-toast-leave-to {
+  opacity: 0;
+}
+</style>
